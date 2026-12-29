@@ -1,6 +1,6 @@
 image:
-  repository: ghcr.io/bakseter/hetzner-operator/hetzner-operator
-  tag: v0.1.0
+  repository: ghcr.io/bakseter/hetzner-operator
+  tag: v0.1.1
   pullPolicy: IfNotPresent
 
 resources:
