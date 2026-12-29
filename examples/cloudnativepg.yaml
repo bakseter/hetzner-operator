@@ -1,0 +1,37 @@
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: hetzner
+  namespace: default
+spec:
+  configuration:
+    destinationPath: s3://change-me-unique-bucket/cnpg
+    endpointURL: https://fsn1.your-objectstorage.com
+    s3AddressingStyle: path
+    s3Credentials:
+      accessKeyId:
+        name: hetzner-s3
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: hetzner-s3
+        key: ACCESS_SECRET_KEY
+      region:
+        name: hetzner-s3
+        key: AWS_REGION
+  retentionPolicy: 30d
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg
+  namespace: default
+spec:
+  instances: 1
+  storage:
+    size: 1Gi
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: hetzner
+        serverName: pg

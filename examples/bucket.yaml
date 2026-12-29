@@ -1,0 +1,13 @@
+apiVersion: objectstorage.hetzner.io/v1alpha1
+kind: Bucket
+metadata:
+  name: example
+  namespace: default
+spec:
+  name: change-me-unique-bucket
+  location: fsn1
+  credentialsSecretRef:
+    name: hetzner-s3
+    accessKeyKey: ACCESS_KEY_ID
+    secretKeyKey: ACCESS_SECRET_KEY
+  deletionPolicy: Retain

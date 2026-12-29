@@ -1,0 +1,4 @@
+/bin/
+/manager
+*.test
+coverage.out
