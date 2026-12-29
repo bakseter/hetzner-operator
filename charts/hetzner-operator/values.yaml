@@ -1,12 +1,21 @@
+replicas: 1
+
 image:
   repository: ghcr.io/bakseter/hetzner-operator
-  tag: v0.1.1
+  tag: v0.2.0
   pullPolicy: IfNotPresent
+
+# existingSecret is the name of an existing Secret that contains the Hetzner S3 credentials.
+# The Secret must contain two keys: accessKey and secretKey.
+# You can change the names of these keys by setting accessKeyKey and secretKeyKey.
+existingSecret:
+  name: ''
+  accessKeyKey: accessKey
+  secretKeyKey: secretKey
 
 resources:
   requests:
     cpu: 50m
     memory: 64Mi
   limits:
-    cpu: 200m
     memory: 256Mi

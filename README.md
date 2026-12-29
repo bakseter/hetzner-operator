@@ -9,7 +9,7 @@ It currently manages S3 Object Storage buckets only; more resources might be sup
 - Keep remote buckets by default, or delete them with `deletionPolicy: Delete`.
 
 Since Hetzner has no public API for managing S3 credentials,
-they must be created and revoked in the Hetzner Console by hand.
+the operator must have read/write access to all S3 buckets it should manage.
 
 ## Documentation
 

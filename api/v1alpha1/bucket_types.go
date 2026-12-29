@@ -22,21 +22,9 @@ type BucketSpec struct {
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="location is immutable"
 	Location string `json:"location"`
 
-	CredentialsSecretRef SecretReference `json:"credentialsSecretRef"`
-
 	// +kubebuilder:validation:Enum=Delete;Retain
 	// +kubebuilder:default=Retain
 	DeletionPolicy DeletionPolicy `json:"deletionPolicy,omitempty"`
-}
-
-type SecretReference struct {
-	Name string `json:"name"`
-
-	// +kubebuilder:default=access-key
-	AccessKeyKey string `json:"accessKeyKey,omitempty"`
-
-	// +kubebuilder:default=secret-key
-	SecretKeyKey string `json:"secretKeyKey,omitempty"`
 }
 
 type BucketStatus struct {

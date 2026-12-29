@@ -6,8 +6,4 @@ metadata:
 spec:
   name: change-me-unique-bucket
   location: fsn1
-  credentialsSecretRef:
-    name: hetzner-s3
-    accessKeyKey: ACCESS_KEY_ID
-    secretKeyKey: ACCESS_SECRET_KEY
   deletionPolicy: Retain

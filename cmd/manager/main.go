@@ -14,6 +14,7 @@ import (
 
 	objectstoragev1alpha1 "github.com/bakseter/hetzner-operator/api/v1alpha1"
 	"github.com/bakseter/hetzner-operator/internal/controller"
+	"github.com/bakseter/hetzner-operator/internal/environment"
 )
 
 func main() {
@@ -37,6 +38,12 @@ func main() {
 	utilruntime.Must(clientgoscheme.AddToScheme(scheme))
 	utilruntime.Must(objectstoragev1alpha1.AddToScheme(scheme))
 
+	env, err := environment.NewEnvironment()
+	if err != nil {
+		ctrl.Log.Error(err, "Unable to load environment variables")
+		os.Exit(1)
+	}
+
 	mgr, err := ctrl.NewManager(ctrl.GetConfigOrDie(), ctrl.Options{
 		Scheme:                 scheme,
 		Metrics:                metricsserver.Options{BindAddress: metricsAddr},
@@ -50,8 +57,9 @@ func main() {
 	}
 
 	if err := (&controller.BucketReconciler{
-		Client:    mgr.GetClient(),
-		APIReader: mgr.GetAPIReader(),
+		Client:      mgr.GetClient(),
+		APIReader:   mgr.GetAPIReader(),
+		Environment: env,
 	}).SetupWithManager(mgr); err != nil {
 		ctrl.Log.Error(err, "Unable to create controller")
 		os.Exit(1)
