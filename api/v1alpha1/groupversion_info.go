@@ -1,5 +1,5 @@
 // +kubebuilder:object:generate=true
-// +groupName=objectstorage.hetzner.io
+// +groupName=objectstorage.hetzner.bakseter.no
 package v1alpha1
 
 import (
@@ -8,7 +8,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/scheme"
 )
 
-var GroupVersion = schema.GroupVersion{Group: "objectstorage.hetzner.io", Version: "v1alpha1"}
+var GroupVersion = schema.GroupVersion{Group: "objectstorage.hetzner.bakseter.no", Version: "v1alpha1"}
 
 var SchemeBuilder = &scheme.Builder{GroupVersion: GroupVersion}
 

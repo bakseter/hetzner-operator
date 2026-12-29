@@ -42,7 +42,7 @@ func main() {
 		Metrics:                metricsserver.Options{BindAddress: metricsAddr},
 		HealthProbeBindAddress: probeAddr,
 		LeaderElection:         enableLeaderElection,
-		LeaderElectionID:       "hetzner-operator.objectstorage.hetzner.io",
+		LeaderElectionID:       "hetzner-operator.objectstorage.hetzner.bakseter.no",
 	})
 	if err != nil {
 		ctrl.Log.Error(err, "Unable to create manager")

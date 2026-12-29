@@ -19,7 +19,7 @@ import (
 	"github.com/bakseter/hetzner-operator/internal/s3"
 )
 
-const bucketFinalizer = "objectstorage.hetzner.io/bucket"
+const bucketFinalizer = "objectstorage.hetzner.bakseter.no/bucket"
 
 type BucketReconciler struct {
 	client.Client
@@ -28,9 +28,9 @@ type BucketReconciler struct {
 	Now         func() time.Time
 }
 
-// +kubebuilder:rbac:groups=objectstorage.hetzner.io,resources=buckets,verbs=get;list;watch;update;patch
-// +kubebuilder:rbac:groups=objectstorage.hetzner.io,resources=buckets/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=objectstorage.hetzner.io,resources=buckets/finalizers,verbs=update
+// +kubebuilder:rbac:groups=objectstorage.hetzner.bakseter.no,resources=buckets,verbs=get;list;watch;update;patch
+// +kubebuilder:rbac:groups=objectstorage.hetzner.bakseter.no,resources=buckets/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=objectstorage.hetzner.bakseter.no,resources=buckets/finalizers,verbs=update
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get
 
 func (r *BucketReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
