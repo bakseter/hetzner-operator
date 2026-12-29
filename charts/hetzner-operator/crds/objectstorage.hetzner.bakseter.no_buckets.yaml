@@ -49,19 +49,6 @@ spec:
             type: object
           spec:
             properties:
-              credentialsSecretRef:
-                properties:
-                  accessKeyKey:
-                    default: access-key
-                    type: string
-                  name:
-                    type: string
-                  secretKeyKey:
-                    default: secret-key
-                    type: string
-                required:
-                - name
-                type: object
               deletionPolicy:
                 default: Retain
                 enum:
@@ -86,7 +73,6 @@ spec:
                 - message: name is immutable
                   rule: self == oldSelf
             required:
-            - credentialsSecretRef
             - location
             - name
             type: object

@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -20,6 +19,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 
 	objectstoragev1alpha1 "github.com/bakseter/hetzner-operator/api/v1alpha1"
+	"github.com/bakseter/hetzner-operator/internal/environment"
 	"github.com/bakseter/hetzner-operator/internal/s3"
 )
 
@@ -49,7 +49,7 @@ func (f *fakeS3Client) DeleteBucket(context.Context, string, string) error {
 
 func TestReconcileCreatesBucket(t *testing.T) {
 	s3Client := &fakeS3Client{}
-	reconciler, k8sClient := newTestReconciler(t, s3Client, newBucket(), newSecret())
+	reconciler, k8sClient := newTestReconciler(t, s3Client, newBucket())
 	request := reconcileRequest()
 
 	if _, err := reconciler.Reconcile(context.Background(), request); err != nil {
@@ -79,7 +79,7 @@ func TestReconcileDoesNotRecreateExistingBucket(t *testing.T) {
 	s3Client := &fakeS3Client{exists: true, actualLocation: "fsn1"}
 	bucket := newBucket()
 	controllerutil.AddFinalizer(bucket, bucketFinalizer)
-	reconciler, _ := newTestReconciler(t, s3Client, bucket, newSecret())
+	reconciler, _ := newTestReconciler(t, s3Client, bucket)
 
 	if _, err := reconciler.Reconcile(context.Background(), reconcileRequest()); err != nil {
 		t.Fatal(err)
@@ -93,7 +93,7 @@ func TestReconcileRejectsLocationMismatch(t *testing.T) {
 	s3Client := &fakeS3Client{exists: true, actualLocation: "nbg1"}
 	bucket := newBucket()
 	controllerutil.AddFinalizer(bucket, bucketFinalizer)
-	reconciler, k8sClient := newTestReconciler(t, s3Client, bucket, newSecret())
+	reconciler, k8sClient := newTestReconciler(t, s3Client, bucket)
 
 	if _, err := reconciler.Reconcile(context.Background(), reconcileRequest()); err == nil {
 		t.Fatal("expected location mismatch error")
@@ -105,29 +105,13 @@ func TestReconcileRejectsLocationMismatch(t *testing.T) {
 	}
 }
 
-func TestReconcileReportsMissingCredentials(t *testing.T) {
-	s3Client := &fakeS3Client{}
-	bucket := newBucket()
-	controllerutil.AddFinalizer(bucket, bucketFinalizer)
-	reconciler, k8sClient := newTestReconciler(t, s3Client, bucket)
-
-	if _, err := reconciler.Reconcile(context.Background(), reconcileRequest()); err == nil {
-		t.Fatal("expected credentials error")
-	}
-	stored := getBucket(t, k8sClient)
-	condition := meta.FindStatusCondition(stored.Status.Conditions, "Ready")
-	if condition == nil || condition.Reason != "CredentialsError" {
-		t.Fatalf("unexpected Ready condition: %#v", condition)
-	}
-}
-
 func TestDeleteRetainsBucket(t *testing.T) {
 	s3Client := &fakeS3Client{}
 	bucket := newBucket()
 	controllerutil.AddFinalizer(bucket, bucketFinalizer)
 	now := metav1.Now()
 	bucket.DeletionTimestamp = &now
-	reconciler, k8sClient := newTestReconciler(t, s3Client, bucket, newSecret())
+	reconciler, k8sClient := newTestReconciler(t, s3Client, bucket)
 
 	if _, err := reconciler.Reconcile(context.Background(), reconcileRequest()); err != nil {
 		t.Fatal(err)
@@ -145,7 +129,7 @@ func TestDeleteRemovesBucket(t *testing.T) {
 	controllerutil.AddFinalizer(bucket, bucketFinalizer)
 	now := metav1.Now()
 	bucket.DeletionTimestamp = &now
-	reconciler, k8sClient := newTestReconciler(t, s3Client, bucket, newSecret())
+	reconciler, k8sClient := newTestReconciler(t, s3Client, bucket)
 
 	if _, err := reconciler.Reconcile(context.Background(), reconcileRequest()); err != nil {
 		t.Fatal(err)
@@ -163,7 +147,7 @@ func TestDeleteKeepsFinalizerOnFailure(t *testing.T) {
 	controllerutil.AddFinalizer(bucket, bucketFinalizer)
 	now := metav1.Now()
 	bucket.DeletionTimestamp = &now
-	reconciler, k8sClient := newTestReconciler(t, s3Client, bucket, newSecret())
+	reconciler, k8sClient := newTestReconciler(t, s3Client, bucket)
 
 	if _, err := reconciler.Reconcile(context.Background(), reconcileRequest()); err == nil {
 		t.Fatal("expected delete error")
@@ -198,6 +182,10 @@ func newTestReconciler(t *testing.T, s3Client s3.Client, objects ...client.Objec
 		NewS3Client: func(_, _ string, _ s3.Credentials) (s3.Client, error) {
 			return s3Client, nil
 		},
+		Environment: &environment.Environment{
+			S3AccessKey: "my-access-key",
+			S3SecretKey: "my-secret-key",
+		},
 		Now: func() time.Time { return time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC) },
 	}
 	return reconciler, k8sClient
@@ -207,20 +195,9 @@ func newBucket() *objectstoragev1alpha1.Bucket {
 	return &objectstoragev1alpha1.Bucket{
 		ObjectMeta: metav1.ObjectMeta{Name: "pg", Namespace: "default", Generation: 1},
 		Spec: objectstoragev1alpha1.BucketSpec{
-			Name:                 "pg-backups",
-			Location:             "fsn1",
-			CredentialsSecretRef: objectstoragev1alpha1.SecretReference{Name: "hetzner-s3"},
-			DeletionPolicy:       objectstoragev1alpha1.DeletionPolicyRetain,
-		},
-	}
-}
-
-func newSecret() *corev1.Secret {
-	return &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{Name: "hetzner-s3", Namespace: "default"},
-		Data: map[string][]byte{
-			"access-key": []byte("access"),
-			"secret-key": []byte("secret"),
+			Name:           "pg-backups",
+			Location:       "fsn1",
+			DeletionPolicy: objectstoragev1alpha1.DeletionPolicyRetain,
 		},
 	}
 }
