@@ -2,7 +2,7 @@ apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:
   name: hetzner
-  namespace: default
+  namespace: my-app
 spec:
   configuration:
     destinationPath: s3://change-me-unique-bucket/cnpg
@@ -24,7 +24,7 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: pg
-  namespace: default
+  namespace: my-app
 spec:
   instances: 1
   storage:

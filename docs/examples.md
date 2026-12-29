@@ -6,7 +6,7 @@ Real-world example that uses Hetzner Operator to configure buckets for CNPG Barm
 2. Add the region used for S3 signing to the same Secret:
 
    ```sh
-   kubectl -n default patch secret hetzner-s3 --type merge \
+   kubectl -n my-app patch secret hetzner-s3 --type merge \
      -p '{"stringData":{"AWS_REGION":"fsn1"}}'
    ```
 
@@ -14,14 +14,15 @@ Real-world example that uses Hetzner Operator to configure buckets for CNPG Barm
 
    ```sh
    kubectl apply -f examples/cloudnativepg.yaml
-   kubectl -n default wait --for=condition=Ready cluster/pg --timeout=10m
+   kubectl -n my-app wait --for=condition=Ready cluster/pg --timeout=10m
    ```
 
 4. Start one backup:
 
    ```sh
    kubectl apply -f examples/cloudnativepg-backup.yaml
-   kubectl -n default get backup pg-initial -w
+   kubectl -n my-app get backup pg-initial -w
    ```
 
-Verify that backup and WAL objects reach Hetzner, and test a restore. Use the Barman Cloud Plugin documentation for schedules and retention.
+Verify that backup and WAL objects reach Hetzner, and test a restore.
+Use the Barman Cloud Plugin documentation for schedules and retention.
