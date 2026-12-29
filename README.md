@@ -1,10 +1,10 @@
-# Hetzner operator
+# Hetzner Operator
 
-A Kubernetes operator for Hetzner cloud resources.
+A Kubernetes operator for Hetzner Cloud resources.
 
 It currently manages S3 Object Storage buckets only; more resources might be supported in the future.
 
-- Create and delete private buckets`.
+- Create and delete private buckets.
 - Reconcile buckets every five minutes.
 - Keep remote buckets by default, or delete them with `deletionPolicy: Delete`.
 
@@ -25,4 +25,4 @@ make test
 make build
 ```
 
-Container images are published to `ghcr.io/bakseter/hetzner-operator/hetzner-operator` by `.github/workflows/build.yaml`.
+Container images are published to GHCR.
