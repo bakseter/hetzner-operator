@@ -116,7 +116,7 @@ jobs:
       - name: Check if chart already exists
         id: check-chart
         run: |
-          VERSION=$(cat VERSION)
+          VERSION=$(cat charts/$CHART_NAME/Chart.yaml | grep '^version:' | awk '{print $2}')
 
           if helm show chart \
             "$CHART_URL/$CHART_NAME" \
