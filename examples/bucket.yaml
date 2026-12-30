@@ -7,3 +7,9 @@ spec:
   name: change-me-unique-bucket
   location: fsn1
   deletionPolicy: Retain
+  # Optional: restrict this bucket to selected S3 access keys.
+  # Replace these with the project ID and access key IDs for your credentials.
+  # accessControl:
+  #   projectID: "1234567"
+  #   allowedAccessKeys:
+  #     - MYACCESSKEY1234

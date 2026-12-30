@@ -49,6 +49,19 @@ spec:
             type: object
           spec:
             properties:
+              accessControl:
+                properties:
+                  allowedAccessKeys:
+                    items:
+                      pattern: ^\S(.*\S)?$
+                      type: string
+                    type: array
+                  projectID:
+                    pattern: ^[0-9]+$
+                    type: string
+                required:
+                - projectID
+                type: object
               deletionPolicy:
                 default: Retain
                 enum:
