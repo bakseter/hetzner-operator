@@ -2,7 +2,7 @@ replicas: 1
 
 image:
   repository: ghcr.io/bakseter/hetzner-operator
-  tag: v0.2.0
+  tag: v0.3.0
   pullPolicy: IfNotPresent
 
 # existingSecret is the name of an existing Secret that contains the Hetzner S3 credentials.
