@@ -11,6 +11,16 @@ const (
 	DeletionPolicyRetain DeletionPolicy = "Retain"
 )
 
+type AccessControl struct {
+	// +required
+	// +kubebuilder:validation:Pattern=`^[0-9]+$`
+	ProjectID string `json:"projectID"`
+
+	// +optional
+	// +kubebuilder:validation:items:Pattern=`^\S(.*\S)?$`
+	AllowedAccessKeys []string `json:"allowedAccessKeys,omitempty"`
+}
+
 type BucketSpec struct {
 	// +kubebuilder:validation:MinLength=3
 	// +kubebuilder:validation:MaxLength=63
@@ -25,6 +35,9 @@ type BucketSpec struct {
 	// +kubebuilder:validation:Enum=Delete;Retain
 	// +kubebuilder:default=Retain
 	DeletionPolicy DeletionPolicy `json:"deletionPolicy,omitempty"`
+
+	// +optional
+	AccessControl *AccessControl `json:"accessControl,omitempty"`
 }
 
 type BucketStatus struct {

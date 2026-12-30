@@ -13,7 +13,7 @@ import (
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 
 	objectstoragev1alpha1 "github.com/bakseter/hetzner-operator/api/v1alpha1"
-	"github.com/bakseter/hetzner-operator/internal/controller"
+	"github.com/bakseter/hetzner-operator/internal/controller/bucket"
 	"github.com/bakseter/hetzner-operator/internal/environment"
 )
 
@@ -56,12 +56,12 @@ func main() {
 		os.Exit(1)
 	}
 
-	if err := (&controller.BucketReconciler{
+	if err := (&bucket.BucketReconciler{
 		Client:      mgr.GetClient(),
 		APIReader:   mgr.GetAPIReader(),
 		Environment: env,
 	}).SetupWithManager(mgr); err != nil {
-		ctrl.Log.Error(err, "Unable to create controller")
+		ctrl.Log.Error(err, "Unable to create bucket controller")
 		os.Exit(1)
 	}
 
